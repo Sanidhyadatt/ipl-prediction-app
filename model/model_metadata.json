@@ -1,0 +1,126 @@
+{
+    "best_model": "XGBoost",
+    "metrics": {
+        "Logistic Regression": {
+            "accuracy": 0.6915554251625837,
+            "precision": 0.6886050171248728,
+            "recall": 0.7164595974188578,
+            "f1_score": 0.7022562069291042,
+            "roc_auc": 0.7460467224108843
+        },
+        "Random Forest": {
+            "accuracy": 0.8898831352990074,
+            "precision": 0.8452067589369109,
+            "recall": 0.9586824617162669,
+            "f1_score": 0.8983754512635379,
+            "roc_auc": 0.972364068033797
+        },
+        "XGBoost": {
+            "accuracy": 0.9129137939465063,
+            "precision": 0.8955306235056097,
+            "recall": 0.9378792256573245,
+            "f1_score": 0.916215834783836,
+            "roc_auc": 0.9784840384815022
+        },
+        "LightGBM": {
+            "accuracy": 0.9067038286636351,
+            "precision": 0.8918169209431346,
+            "recall": 0.9289222767986132,
+            "f1_score": 0.9099915086328899,
+            "roc_auc": 0.9752026200647118
+        }
+    },
+    "feature_importance": [
+        {
+            "feature": "rrr",
+            "importance": 0.10832856595516205
+        },
+        {
+            "feature": "batting_team_Sunrisers Hyderabad",
+            "importance": 0.0344986617565155
+        },
+        {
+            "feature": "city_Other",
+            "importance": 0.03367715701460838
+        },
+        {
+            "feature": "batting_team_Royal Challengers Bengaluru",
+            "importance": 0.029690859839320183
+        },
+        {
+            "feature": "bowling_team_Gujarat Titans",
+            "importance": 0.02807719074189663
+        },
+        {
+            "feature": "bowling_team_Kolkata Knight Riders",
+            "importance": 0.02804570086300373
+        },
+        {
+            "feature": "city_Lucknow",
+            "importance": 0.027119221165776253
+        },
+        {
+            "feature": "target",
+            "importance": 0.026438655331730843
+        },
+        {
+            "feature": "bowling_team_Chennai Super Kings",
+            "importance": 0.02604333870112896
+        },
+        {
+            "feature": "city_Kolkata",
+            "importance": 0.024847041815519333
+        },
+        {
+            "feature": "batting_team_Lucknow Super Giants",
+            "importance": 0.024700019508600235
+        },
+        {
+            "feature": "bowling_team_Delhi Capitals",
+            "importance": 0.02469278872013092
+        },
+        {
+            "feature": "bowling_team_Mumbai Indians",
+            "importance": 0.024631600826978683
+        },
+        {
+            "feature": "city_Delhi",
+            "importance": 0.024620313197374344
+        },
+        {
+            "feature": "city_Bangalore",
+            "importance": 0.02383151836693287
+        }
+    ],
+    "teams": [
+        "Chennai Super Kings",
+        "Delhi Capitals",
+        "Punjab Kings",
+        "Kolkata Knight Riders",
+        "Mumbai Indians",
+        "Rajasthan Royals",
+        "Royal Challengers Bengaluru",
+        "Sunrisers Hyderabad",
+        "Gujarat Titans",
+        "Lucknow Super Giants"
+    ],
+    "cities": [
+        "Mumbai",
+        "Delhi",
+        "Chennai",
+        "Bangalore",
+        "Kolkata",
+        "Hyderabad",
+        "Chandigarh",
+        "Jaipur",
+        "Ahmedabad",
+        "Lucknow",
+        "Durban",
+        "Centurion",
+        "Dharamsala",
+        "Johannesburg",
+        "Port Elizabeth"
+    ],
+    "num_training_samples": 81804,
+    "num_validation_samples": 20451
+}

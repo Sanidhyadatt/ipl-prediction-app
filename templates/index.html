@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Match Outcome Predictor | AIML Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top glass-nav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <span class="logo-icon me-2"><i class="bi bi-trophy-fill text-warning"></i></span>
+                <span class="logo-text fw-extrabold text-uppercase">IPL <span class="text-gradient">Predictor</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="bi bi-cpu-fill me-1"></i> Predictor</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container my-5">
+        <header class="text-center mb-5 fade-in">
+            <h1 class="display-4 fw-extrabold text-white">IPL Chase Predictor</h1>
+            <p class="lead text-muted max-w-600 mx-auto">Get real-time chase win probabilities and explainable machine learning analytics for ongoing matches.</p>
+        </header>
+
+        <div class="row g-4">
+            <!-- Situation Form Column (Left) -->
+            <div class="col-lg-5">
+                <div class="glass-card p-4 fade-in-left" id="formCard">
+                    <h3 class="card-title mb-4 d-flex align-items-center text-white fs-4">
+                        <i class="bi bi-sliders text-primary me-2"></i> Match Situation
+                    </h3>
+                    <form id="predictionForm" novalidate>
+                        <!-- Batting Team -->
+                        <div class="mb-3">
+                            <label for="batting_team" class="form-label">Chasing Team (Batting)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-accent border-secondary text-primary">
+                                    <i class="bi bi-shield-fill"></i>
+                                </span>
+                                <select class="form-select bg-dark border-secondary text-white" id="batting_team" required>
+                                    <option value="" disabled selected>Select Batting Team</option>
+                                    {% for team in teams %}
+                                    <option value="{{ team }}">{{ team }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Bowling Team -->
+                        <div class="mb-3">
+                            <label for="bowling_team" class="form-label">Defending Team (Bowling)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-accent border-secondary text-danger">
+                                    <i class="bi bi-shield-fill"></i>
+                                </span>
+                                <select class="form-select bg-dark border-secondary text-white" id="bowling_team" required>
+                                    <option value="" disabled selected>Select Bowling Team</option>
+                                    {% for team in teams %}
+                                    <option value="{{ team }}">{{ team }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- City -->
+                        <div class="mb-3">
+                            <label for="city" class="form-label">Venue City</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-accent border-secondary text-warning">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </span>
+                                <select class="form-select bg-dark border-secondary text-white" id="city" required>
+                                    <option value="" disabled selected>Select City</option>
+                                    {% for city in cities %}
+                                    <option value="{{ city }}">{{ city }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Target Score -->
+                        <div class="mb-3">
+                            <label for="target" class="form-label">Target Score</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-accent border-secondary text-white">
+                                    <i class="bi bi-bullseye"></i>
+                                </span>
+                                <input type="number" min="1" max="300" class="form-control bg-dark border-secondary text-white" id="target" placeholder="e.g. 185" required>
+                            </div>
+                        </div>
+
+                        <!-- Current Score & Wickets Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label for="current_score" class="form-label">Current Score</label>
+                                <input type="number" min="0" max="300" class="form-control bg-dark border-secondary text-white" id="current_score" placeholder="e.g. 120" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="wickets_lost" class="form-label">Wickets Down</label>
+                                <select class="form-select bg-dark border-secondary text-white" id="wickets_lost" required>
+                                    {% for i in range(10) %}
+                                    <option value="{{ i }}">{{ i }} Wickets Down</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Overs Completed -->
+                        <div class="row mb-4">
+                            <label class="form-label">Overs Completed</label>
+                            <div class="col-6">
+                                <select class="form-select bg-dark border-secondary text-white" id="overs_int" required>
+                                    <option value="" disabled selected>Overs</option>
+                                    {% for i in range(20) %}
+                                    <option value="{{ i }}">{{ i }} overs</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <select class="form-select bg-dark border-secondary text-white" id="overs_balls" required>
+                                    <option value="" disabled selected>Balls</option>
+                                    {% for i in range(6) %}
+                                    <option value="{{ i }}">{{ i }} balls</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Predict Button -->
+                        <button type="submit" class="btn btn-primary-gradient w-100 py-3 fw-bold rounded-pill text-uppercase tracking-wider transition-all d-flex align-items-center justify-content-center" id="predictBtn">
+                            <span>Analyze Chase Outcome</span>
+                            <i class="bi bi-lightning-charge-fill ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Result Dashboard Column (Right) -->
+            <div class="col-lg-7">
+                <!-- Welcome/Placeholder Card -->
+                <div id="placeholderCard" class="glass-card p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center fade-in">
+                    <div class="placeholder-icon mb-4">
+                        <i class="bi bi-graph-up-arrow text-primary opacity-25 display-1"></i>
+                    </div>
+                    <h3 class="text-white fw-bold">Awaiting Situation Details</h3>
+                    <p class="text-muted max-w-400">Fill in the current IPL match stats in the left situation panel and click analyze to compute the outcome probabilities and local SHAP explanations.</p>
+                </div>
+
+                <!-- Loader -->
+                <div id="loaderCard" class="glass-card p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center d-none">
+                    <div class="spinner-border text-primary spinner-large mb-4" role="status"></div>
+                    <h4 class="text-white fw-bold">Running Predictive Simulations...</h4>
+                    <p class="text-muted">Evaluating situational parameters across advanced XGBoost ensemble classifiers...</p>
+                </div>
+
+                <!-- Prediction Results Dashboard -->
+                <div id="resultDashboard" class="d-none">
+                    <!-- Live Match Summary Board -->
+                    <div class="glass-card p-3 mb-4">
+                        <div class="match-board mb-0">
+                            <div class="d-flex align-items-center">
+                                <div class="team-badge-circle" id="battingInitial">CSK</div>
+                                <div class="ms-2 text-start">
+                                    <div class="small text-muted uppercase font-weight-bold" style="font-size:0.65rem;">Chasing</div>
+                                    <div class="fw-bold text-white text-truncate" id="matchBoardBattingName" style="max-width:120px;">CSK</div>
+                                </div>
+                            </div>
+                            
+                            <div class="match-board-details">
+                                <h4 class="fw-bold mb-0 text-white" id="matchBoardScore">0/0</h4>
+                                <span class="small text-muted" id="matchBoardOvers">(0.0 overs)</span>
+                            </div>
+                            
+                            <div class="d-flex align-items-center">
+                                <div class="text-end me-2">
+                                    <div class="small text-muted uppercase font-weight-bold" style="font-size:0.65rem;">Target</div>
+                                    <div class="fw-bold text-white text-truncate" id="matchBoardTarget" style="max-width:120px;">Target: 0</div>
+                                </div>
+                                <div class="team-badge-circle" id="bowlingInitial" style="background-color: var(--danger);">MI</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Win Probability circular gauge and cards -->
+                    <div class="row g-4 mb-4">
+                        <!-- Probability circular Gauge -->
+                        <div class="col-md-5">
+                            <div class="glass-card p-4 text-center h-100 d-flex flex-column justify-content-center">
+                                <h5 class="card-title text-white mb-3 text-uppercase font-weight-bold" style="font-size:0.75rem; letter-spacing:0.05em;">Win Probability</h5>
+                                <div class="gauge-wrapper">
+                                    <div class="gauge-circle" id="probGauge">
+                                        <div class="gauge-value" id="gaugeVal">
+                                            <span>50%</span>
+                                            <span class="gauge-label">Chance</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="badge bg-primary-gradient mt-3 text-uppercase tracking-wider py-2" id="dashboardVerdict" style="border-radius:8px;">Verdict: Tie</span>
+                            </div>
+                        </div>
+
+                        <!-- Probability Progress Bars & Metrics -->
+                        <div class="col-md-7">
+                            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <!-- Batting Prob -->
+                                    <div class="prob-card mb-3" id="battingProbCard">
+                                        <div class="team-banner justify-content-between">
+                                            <span class="fw-bold text-white text-truncate" id="resBattingTeam">Team A</span>
+                                            <span class="fw-extrabold text-primary" id="resBattingProb" style="font-size: 1.2rem;">0%</span>
+                                        </div>
+                                        <div class="progress bg-dark-accent rounded-pill" style="height: 6px;">
+                                            <div class="progress-bar bg-primary" id="resBattingProgress" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bowling Prob -->
+                                    <div class="prob-card" id="bowlingProbCard">
+                                        <div class="team-banner justify-content-between">
+                                            <span class="fw-bold text-white text-truncate" id="resBowlingTeam">Team B</span>
+                                            <span class="fw-extrabold text-danger" id="resBowlingProb" style="font-size: 1.2rem;">0%</span>
+                                        </div>
+                                        <div class="progress bg-dark-accent rounded-pill" style="height: 6px;">
+                                            <div class="progress-bar bg-danger" id="resBowlingProgress" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Verdict Text -->
+                                <div class="mt-3 bg-dark-accent p-3 rounded-4 border border-secondary border-opacity-10 text-center">
+                                    <p class="text-muted small mb-0 font-weight-bold" id="matchStatusSummary">Needs 0 runs off 0 balls</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid Dashboard -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-tile-label">Runs Needed</div>
+                                <div class="metric-tile-value text-primary" id="metricRunsLeft">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-tile-label">Balls Left</div>
+                                <div class="metric-tile-value text-primary" id="metricBallsLeft">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-tile-label">Current RR</div>
+                                <div class="metric-tile-value text-white" id="metricCRR">0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-tile-label">Required RR</div>
+                                <div class="metric-tile-value text-danger" id="metricRRR">0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SHAP Explainability -->
+                    <div class="glass-card p-4">
+                        <h4 class="text-white mb-2 fs-5"><i class="bi bi-cpu text-primary me-2"></i> SHAP Local Explanations</h4>
+                        <p class="text-muted small mb-3">SHAP values show the positive or negative contribution of each match situation factor in moving the win probability away from a 50% baseline. Green bars increase win chances, red bars decrease them.</p>
+                        <div id="shapChartContainer" style="min-height: 250px;">
+                            <!-- SHAP Bar Chart -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-4 bg-dark-accent text-center text-muted border-top border-secondary border-opacity-10">
+        <div class="container">
+            <p class="mb-1 text-white-50">IPL Match Outcome Predictor — AIML Portfolio Presentation</p>
+            <small class="text-muted">Flask Backend • XGBoost Classifiers • SHAP Explainers • Bootstrap 5 & Plotly</small>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js" charset="utf-8"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
